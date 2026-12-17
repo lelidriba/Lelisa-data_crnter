@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lelisa Data Center</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  font-family:Arial,sans-serif;
+  background:#eef2f7;
+  margin:0;
+  padding:20px;
+}
+header{
+  background:#174b83;
+  color:white;
+  text-align:center;
+  padding:25px 10px;
+  border-radius:12px;
+}
+header h1{margin:0}
+header p{margin-bottom:0}
+.container{
+  max-width:550px;
+  margin:25px auto;
+  background:white;
+  padding:22px;
+  border-radius:12px;
+  box-shadow:0 3px 15px #0001;
+}
+h2{color:#174b83}
+label{
+  display:block;
+  margin-top:15px;
+  font-weight:bold;
+}
+input,select,button{
+  width:100%;
+  padding:13px;
+  margin-top:7px;
+  border:1px solid #ccc;
+  border-radius:7px;
+  font-size:16px;
+}
+button{
+  background:#174b83;
+  color:white;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:22px;
+}
+button:disabled{opacity:.6}
+#message{
+  margin-top:18px;
+  text-align:center;
+  font-weight:bold;
+}
+footer{
+  text-align:center;
+  color:#666;
+  margin-top:25px;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Lelisa Data Center</h1>
+  <p>Online Registration System</p>
+</header>
+
+<div class="container">
+  <h2>Registration Form</h2>
+  <p>Please complete the form below.</p>
+
+  <form id="registrationForm">
+
+    <label>Select Project</label>
+    <select id="project" required>
+      <option value="">Loading projects...</option>
+    </select>
+
+    <label>Full Name</label>
+    <input id="full_name" type="text"
+      placeholder="Enter your full name" required>
+
+    <label>Gender</label>
+    <select id="gender" required>
+      <option value="">Select gender</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+    </select>
+
+    <label>Department</label>
+    <input id="department" type="text"
+      placeholder="Enter department">
+
+    <label>Year of Study</label>
+    <select id="year_of_study">
+      <option value="">Select year</option>
+      <option value="1">Year 1</option>
+      <option value="2">Year 2</option>
+      <option value="3">Year 3</option>
+      <option value="4">Year 4</option>
+      <option value="5">Year 5</option>
+    </select>
+
+    <label>College</label>
+    <input id="college" type="text"
+      placeholder="Enter college">
+
+    <button id="submitButton" type="submit">
+      Submit Registration
+    </button>
+
+  </form>
+
+  <div id="message"></div>
+</div>
+
+<footer>
+  © 2026 Lelisa Data Center. All Rights Reserved.
+</footer>
+
+<script>
+const SUPABASE_URL =
+"https://ozkaauyzfqyuipadrpjw.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_1mbnHK9HRV76rA3MBlbnhQ_GU6PKMvG";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const projectSelect =
+document.getElementById("project");
+
+const message =
+document.getElementById("message");
+
+async function loadProjects(){
+
+  const {data,error} = await db
+    .from("projects")
+    .select("id,project_name")
+    .eq("is_open",true);
+
+  if(error){
+    projectSelect.innerHTML =
+    '<option value="">Projects unavailable</option>';
+
+    message.textContent =
+    "Error: " + error.message;
+    return;
+  }
+
+  projectSelect.innerHTML =
+  '<option value="">Choose a project</option>';
+
+  data.forEach(item=>{
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.project_name;
+    projectSelect.appendChild(option);
+  });
+
+  if(data.length === 0){
+    message.textContent = "No open projects available.";
+  }
+}
+
+document.getElementById("registrationForm")
+.addEventListener("submit",async function(e){
+
+  e.preventDefault();
+
+  const button =
+  document.getElementById("submitButton");
+
+  button.disabled = true;
+  message.textContent = "Submitting registration...";
+
+  const record = {
+    project_id: projectSelect.value,
+    full_name: document.getElementById("full_name").value.trim(),
+    gender: document.getElementById("gender").value,
+    department: document.getElementById("department").value.trim(),
+    year_of_study: document.getElementById("year_of_study").value,
+    college: document.getElementById("college").value.trim()
+  };
+
+  const {error} = await db
+    .from("registrations")
+    .insert([record]);
+
+  button.disabled = false;
+
+  if(error){
+    message.textContent =
+    "Registration failed: " + error.message;
+  }else{
+    message.textContent =
+    "Registration successful! Thank you.";
+
+    this.reset();
+  }
+});
+
+loadProjects();
+</script>
+
+</body>
+  </html>
+  
