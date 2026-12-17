@@ -8,63 +8,77 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-*{box-sizing:border-box}
-body{
-  font-family:Arial,sans-serif;
-  background:#eef2f7;
-  margin:0;
-  padding:20px;
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  margin: 0;
+  padding: 20px;
 }
-header{
-  background:#174b83;
-  color:white;
-  text-align:center;
-  padding:25px 10px;
-  border-radius:12px;
+
+header {
+  background: #174b83;
+  color: white;
+  text-align: center;
+  padding: 25px 10px;
+  border-radius: 12px;
 }
-header h1{margin:0}
-header p{margin-bottom:0}
-.container{
-  max-width:550px;
-  margin:25px auto;
-  background:white;
-  padding:22px;
-  border-radius:12px;
-  box-shadow:0 3px 15px #0001;
+
+.container {
+  max-width: 600px;
+  margin: 25px auto;
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px #0001;
 }
-h2{color:#174b83}
-label{
-  display:block;
-  margin-top:15px;
-  font-weight:bold;
+
+h2 { color: #174b83; }
+
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
 }
-input,select,button{
-  width:100%;
-  padding:13px;
-  margin-top:7px;
-  border:1px solid #ccc;
-  border-radius:7px;
-  font-size:16px;
+
+input, select, button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 7px;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
 }
-button{
-  background:#174b83;
-  color:white;
-  border:0;
-  font-weight:bold;
-  cursor:pointer;
-  margin-top:22px;
+
+button {
+  background: #174b83;
+  color: white;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 18px;
 }
-button:disabled{opacity:.6}
-#message{
-  margin-top:18px;
-  text-align:center;
-  font-weight:bold;
+
+button:disabled { opacity: .6; }
+
+#message, #adminMessage {
+  margin-top: 15px;
+  text-align: center;
+  font-weight: bold;
+  overflow-wrap: anywhere;
 }
-footer{
-  text-align:center;
-  color:#666;
-  margin-top:25px;
-  font-size:13px;
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  color: #666;
+  margin-top: 25px;
+  font-size: 13px;
 }
 </style>
 </head>
@@ -76,6 +90,7 @@ footer{
   <p>Online Registration System</p>
 </header>
 
+<!-- PUBLIC REGISTRATION -->
 <div class="container">
   <h2>Registration Form</h2>
   <p>Please complete the form below.</p>
@@ -119,10 +134,44 @@ footer{
     <button id="submitButton" type="submit">
       Submit Registration
     </button>
-
   </form>
 
   <div id="message"></div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="container">
+  <h2>Admin Login</h2>
+
+  <form id="adminForm">
+    <label>Admin Email</label>
+    <input id="adminEmail" type="email"
+      placeholder="Enter admin email" required>
+
+    <label>Password</label>
+    <input id="adminPassword" type="password"
+      placeholder="Enter password" required>
+
+    <button type="submit" id="loginButton">Login</button>
+  </form>
+
+  <div id="adminMessage"></div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="container" id="adminDashboard"
+     style="display:none">
+
+  <h2>Admin Dashboard</h2>
+  <button type="button" onclick="loadRegistrations()">
+    View Registrations
+  </button>
+
+  <button type="button" onclick="adminLogout()">
+    Logout
+  </button>
+
+  <div id="records"></div>
 </div>
 
 <footer>
@@ -141,51 +190,40 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
-const projectSelect =
-document.getElementById("project");
+// LOAD PROJECTS
+const projectSelect = document.getElementById("project");
+const message = document.getElementById("message");
 
-const message =
-document.getElementById("message");
-
-async function loadProjects(){
-
-  const {data,error} = await db
+async function loadProjects() {
+  const {data, error} = await db
     .from("projects")
     .select("id,project_name")
-    .eq("is_open",true);
+    .eq("is_open", true);
 
-  if(error){
+  if (error) {
     projectSelect.innerHTML =
-    '<option value="">Projects unavailable</option>';
-
-    message.textContent =
-    "Error: " + error.message;
+      '<option value="">Projects unavailable</option>';
+    message.textContent = error.message;
     return;
   }
 
   projectSelect.innerHTML =
-  '<option value="">Choose a project</option>';
+    '<option value="">Choose a project</option>';
 
-  data.forEach(item=>{
+  data.forEach(item => {
     const option = document.createElement("option");
     option.value = item.id;
     option.textContent = item.project_name;
     projectSelect.appendChild(option);
   });
-
-  if(data.length === 0){
-    message.textContent = "No open projects available.";
-  }
 }
 
+// SUBMIT REGISTRATION
 document.getElementById("registrationForm")
-.addEventListener("submit",async function(e){
-
+.addEventListener("submit", async function(e) {
   e.preventDefault();
 
-  const button =
-  document.getElementById("submitButton");
-
+  const button = document.getElementById("submitButton");
   button.disabled = true;
   message.textContent = "Submitting registration...";
 
@@ -204,20 +242,83 @@ document.getElementById("registrationForm")
 
   button.disabled = false;
 
-  if(error){
-    message.textContent =
-    "Registration failed: " + error.message;
-  }else{
-    message.textContent =
-    "Registration successful! Thank you.";
-
+  if (error) {
+    message.textContent = "Registration failed: " + error.message;
+  } else {
+    message.textContent = "Registration successful! Thank you.";
     this.reset();
   }
 });
+
+// ADMIN LOGIN
+document.getElementById("adminForm")
+.addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const button = document.getElementById("loginButton");
+  const adminMessage = document.getElementById("adminMessage");
+
+  button.disabled = true;
+  adminMessage.textContent = "Logging in...";
+
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  const {error} = await db.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    adminMessage.textContent = "Login failed: " + error.message;
+    return;
+  }
+
+  adminMessage.textContent = "Login successful!";
+  document.getElementById("adminDashboard").style.display = "block";
+
+  await loadRegistrations();
+});
+
+// VIEW REGISTRATIONS
+async function loadRegistrations() {
+  const records = document.getElementById("records");
+  records.textContent = "Loading records...";
+
+  const {data, error} = await db
+    .from("registrations")
+    .select("*")
+    .order("created_at", {ascending: false});
+
+  if (error) {
+    records.textContent = "Error: " + error.message;
+    return;
+  }
+
+  const pre = document.createElement("pre");
+  pre.textContent = JSON.stringify(data, null, 2);
+  records.replaceChildren(pre);
+}
+
+// ADMIN LOGOUT
+async function adminLogout() {
+  const {error} = await db.auth.signOut();
+
+  if (error) {
+    document.getElementById("adminMessage").textContent =
+      error.message;
+    return;
+  }
+
+  document.getElementById("adminDashboard").style.display = "none";
+  document.getElementById("adminMessage").textContent =
+    "You have logged out.";
+}
 
 loadProjects();
 </script>
 
 </body>
-  </html>
-  
+</html>
