@@ -9,71 +9,84 @@
 
 <style>
 * { box-sizing: border-box; }
-
 body {
   font-family: Arial, sans-serif;
   background: #eef2f7;
   margin: 0;
-  padding: 20px;
+  padding: 15px;
 }
-
 header {
   background: #174b83;
   color: white;
   text-align: center;
-  padding: 25px 10px;
+  padding: 22px;
   border-radius: 12px;
 }
-
 .container {
-  max-width: 600px;
-  margin: 25px auto;
+  max-width: 1000px;
+  margin: 20px auto;
   background: white;
-  padding: 22px;
+  padding: 20px;
   border-radius: 12px;
   box-shadow: 0 3px 15px #0001;
 }
-
 h2 { color: #174b83; }
-
 label {
   display: block;
-  margin-top: 15px;
+  margin-top: 14px;
   font-weight: bold;
 }
-
 input, select, button {
   width: 100%;
-  padding: 13px;
+  padding: 12px;
   margin-top: 7px;
   border: 1px solid #ccc;
   border-radius: 7px;
-  font-size: 16px;
+  font-size: 15px;
 }
-
 button {
   background: #174b83;
   color: white;
   border: 0;
   font-weight: bold;
   cursor: pointer;
-  margin-top: 18px;
-}
-
-button:disabled { opacity: .6; }
-
-#message, #adminMessage {
   margin-top: 15px;
+}
+button:disabled { opacity: .6; }
+#message, #adminMessage {
+  margin-top: 12px;
   text-align: center;
   font-weight: bold;
   overflow-wrap: anywhere;
 }
-
-pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 15px;
 }
-
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 750px;
+}
+th, td {
+  border: 1px solid #ddd;
+  padding: 10px;
+  text-align: left;
+  font-size: 13px;
+}
+th {
+  background: #174b83;
+  color: white;
+}
+tr:nth-child(even) { background: #f2f5f9; }
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.actions button { flex: 1; min-width: 130px; }
+#adminDashboard { display: none; }
 footer {
   text-align: center;
   color: #666;
@@ -90,92 +103,106 @@ footer {
   <p>Online Registration System</p>
 </header>
 
-<!-- PUBLIC REGISTRATION -->
 <div class="container">
-  <h2>Registration Form</h2>
-  <p>Please complete the form below.</p>
+<h2>Registration Form</h2>
+<p>Please complete the form below.</p>
 
-  <form id="registrationForm">
+<form id="registrationForm">
+<label>Select Project</label>
+<select id="project" required>
+<option value="">Loading projects...</option>
+</select>
 
-    <label>Select Project</label>
-    <select id="project" required>
-      <option value="">Loading projects...</option>
-    </select>
+<label>Full Name</label>
+<input id="full_name" required placeholder="Enter full name">
 
-    <label>Full Name</label>
-    <input id="full_name" type="text"
-      placeholder="Enter your full name" required>
+<label>Gender</label>
+<select id="gender" required>
+<option value="">Select gender</option>
+<option value="Male">Male</option>
+<option value="Female">Female</option>
+</select>
 
-    <label>Gender</label>
-    <select id="gender" required>
-      <option value="">Select gender</option>
-      <option value="Male">Male</option>
-      <option value="Female">Female</option>
-    </select>
+<label>Department</label>
+<input id="department" placeholder="Enter department">
 
-    <label>Department</label>
-    <input id="department" type="text"
-      placeholder="Enter department">
+<label>Year of Study</label>
+<select id="year_of_study">
+<option value="">Select year</option>
+<option value="1">Year 1</option>
+<option value="2">Year 2</option>
+<option value="3">Year 3</option>
+<option value="4">Year 4</option>
+<option value="5">Year 5</option>
+</select>
 
-    <label>Year of Study</label>
-    <select id="year_of_study">
-      <option value="">Select year</option>
-      <option value="1">Year 1</option>
-      <option value="2">Year 2</option>
-      <option value="3">Year 3</option>
-      <option value="4">Year 4</option>
-      <option value="5">Year 5</option>
-    </select>
+<label>College</label>
+<input id="college" placeholder="Enter college">
 
-    <label>College</label>
-    <input id="college" type="text"
-      placeholder="Enter college">
-
-    <button id="submitButton" type="submit">
-      Submit Registration
-    </button>
-  </form>
-
-  <div id="message"></div>
+<button id="submitButton" type="submit">
+Submit Registration
+</button>
+</form>
+<div id="message"></div>
 </div>
 
-<!-- ADMIN LOGIN -->
 <div class="container">
-  <h2>Admin Login</h2>
+<h2>Admin Login</h2>
 
-  <form id="adminForm">
-    <label>Admin Email</label>
-    <input id="adminEmail" type="email"
-      placeholder="Enter admin email" required>
+<form id="adminForm">
+<label>Admin Email</label>
+<input id="adminEmail" type="email" required>
 
-    <label>Password</label>
-    <input id="adminPassword" type="password"
-      placeholder="Enter password" required>
+<label>Password</label>
+<input id="adminPassword" type="password" required>
 
-    <button type="submit" id="loginButton">Login</button>
-  </form>
-
-  <div id="adminMessage"></div>
+<button id="loginButton" type="submit">Login</button>
+</form>
+<div id="adminMessage"></div>
 </div>
 
-<!-- ADMIN DASHBOARD -->
-<div class="container" id="adminDashboard"
-     style="display:none">
+<div class="container" id="adminDashboard">
+<h2>Admin Dashboard</h2>
 
-  <h2>Admin Dashboard</h2>
-  <button type="button" onclick="loadRegistrations()">
-    View Registrations
-  </button>
+<p id="recordCount">Total registrations: 0</p>
 
-  <button type="button" onclick="adminLogout()">
-    Logout
-  </button>
+<label>Search by name</label>
+<input id="searchInput" placeholder="Search name..."
+oninput="filterRecords()">
 
-  <div id="records"></div>
+<div class="actions">
+<button type="button" onclick="loadRegistrations()">
+Refresh Records
+</button>
+<button type="button" onclick="exportCSV()">
+Download CSV / Excel
+</button>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No.</th>
+<th>Full Name</th>
+<th>Gender</th>
+<th>Department</th>
+<th>Year</th>
+<th>College</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody id="records">
+<tr><td colspan="7">No records loaded</td></tr>
+</tbody>
+</table>
+</div>
+
+<button type="button" onclick="adminLogout()">Logout</button>
 </div>
 
 <footer>
-  © 2026 Lelisa Data Center. All Rights Reserved.
+© 2026 Lelisa Data Center. All Rights Reserved.
 </footer>
 
 <script>
@@ -186,13 +213,13 @@ const SUPABASE_KEY =
 "sb_publishable_1mbnHK9HRV76rA3MBlbnhQ_GU6PKMvG";
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+SUPABASE_URL, SUPABASE_KEY
 );
 
-// LOAD PROJECTS
 const projectSelect = document.getElementById("project");
 const message = document.getElementById("message");
+
+let allRecords = [];
 
 async function loadProjects() {
   const {data, error} = await db
@@ -218,7 +245,6 @@ async function loadProjects() {
   });
 }
 
-// SUBMIT REGISTRATION
 document.getElementById("registrationForm")
 .addEventListener("submit", async function(e) {
   e.preventDefault();
@@ -243,14 +269,15 @@ document.getElementById("registrationForm")
   button.disabled = false;
 
   if (error) {
-    message.textContent = "Registration failed: " + error.message;
+    message.textContent =
+      "Registration failed: " + error.message;
   } else {
-    message.textContent = "Registration successful! Thank you.";
+    message.textContent =
+      "Registration successful! Thank you.";
     this.reset();
   }
 });
 
-// ADMIN LOGIN
 document.getElementById("adminForm")
 .addEventListener("submit", async function(e) {
   e.preventDefault();
@@ -261,8 +288,10 @@ document.getElementById("adminForm")
   button.disabled = true;
   adminMessage.textContent = "Logging in...";
 
-  const email = document.getElementById("adminEmail").value.trim();
-  const password = document.getElementById("adminPassword").value;
+  const email =
+    document.getElementById("adminEmail").value.trim();
+  const password =
+    document.getElementById("adminPassword").value;
 
   const {error} = await db.auth.signInWithPassword({
     email: email,
@@ -272,7 +301,8 @@ document.getElementById("adminForm")
   button.disabled = false;
 
   if (error) {
-    adminMessage.textContent = "Login failed: " + error.message;
+    adminMessage.textContent =
+      "Login failed: " + error.message;
     return;
   }
 
@@ -282,10 +312,10 @@ document.getElementById("adminForm")
   await loadRegistrations();
 });
 
-// VIEW REGISTRATIONS
 async function loadRegistrations() {
-  const records = document.getElementById("records");
-  records.textContent = "Loading records...";
+  const tbody = document.getElementById("records");
+  tbody.innerHTML =
+    '<tr><td colspan="7">Loading records...</td></tr>';
 
   const {data, error} = await db
     .from("registrations")
@@ -293,16 +323,102 @@ async function loadRegistrations() {
     .order("created_at", {ascending: false});
 
   if (error) {
-    records.textContent = "Error: " + error.message;
+    tbody.innerHTML =
+      '<tr><td colspan="7">Error: ' +
+      error.message + '</td></tr>';
     return;
   }
 
-  const pre = document.createElement("pre");
-  pre.textContent = JSON.stringify(data, null, 2);
-  records.replaceChildren(pre);
+  allRecords = data || [];
+  filterRecords();
 }
 
-// ADMIN LOGOUT
+function filterRecords() {
+  const search = document.getElementById("searchInput")
+    .value.toLowerCase().trim();
+
+  const filtered = allRecords.filter(item =>
+    (item.full_name || "").toLowerCase().includes(search)
+  );
+
+  document.getElementById("recordCount").textContent =
+    "Total registrations: " + allRecords.length;
+
+  const tbody = document.getElementById("records");
+  tbody.replaceChildren();
+
+  if (filtered.length === 0) {
+    const row = tbody.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 7;
+    cell.textContent = "No records found";
+    return;
+  }
+
+  filtered.forEach((item, index) => {
+    const row = tbody.insertRow();
+    const values = [
+      index + 1,
+      item.full_name,
+      item.gender,
+      item.department,
+      item.year_of_study,
+      item.college,
+      item.created_at
+        ? new Date(item.created_at).toLocaleDateString()
+        : ""
+    ];
+
+    values.forEach(value => {
+      const cell = row.insertCell();
+      cell.textContent = value ?? "";
+    });
+  });
+}
+
+function exportCSV() {
+  if (allRecords.length === 0) {
+    alert("No records to export.");
+    return;
+  }
+
+  const headers = [
+    "Full Name", "Gender", "Department",
+    "Year of Study", "College", "Date"
+  ];
+
+  function csvValue(value) {
+    let text = String(value ?? "");
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+
+  const rows = allRecords.map(item => [
+    item.full_name,
+    item.gender,
+    item.department,
+    item.year_of_study,
+    item.college,
+    item.created_at
+  ]);
+
+  const csv = "\uFEFF" +
+    [headers, ...rows]
+    .map(row => row.map(csvValue).join(","))
+    .join("\r\n");
+
+  const blob = new Blob([csv], {
+    type: "text/csv;charset=utf-8;"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "Lelisa_Data_Center_Registrations.csv";
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 async function adminLogout() {
   const {error} = await db.auth.signOut();
 
@@ -315,10 +431,12 @@ async function adminLogout() {
   document.getElementById("adminDashboard").style.display = "none";
   document.getElementById("adminMessage").textContent =
     "You have logged out.";
+  allRecords = [];
 }
 
 loadProjects();
 </script>
 
 </body>
-</html>
+  </html>
+  
