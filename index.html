@@ -87,6 +87,7 @@ tr:nth-child(even) { background: #f2f5f9; }
 }
 .actions button { flex: 1; min-width: 130px; }
 #adminDashboard { display: none; }
+#adminLogin { display: none; }
 footer {
   text-align: center;
   color: #666;
@@ -103,7 +104,7 @@ footer {
   <p>Online Registration System</p>
 </header>
 
-<div class="container">
+<div class="container" id="registrationContainer">
 <h2>Registration Form</h2>
 <p>Please complete the form below.</p>
 
@@ -146,7 +147,7 @@ Submit Registration
 <div id="message"></div>
 </div>
 
-<div class="container">
+<div class="container" id="adminLogin">
 <h2>Admin Login</h2>
 
 <form id="adminForm">
@@ -213,8 +214,24 @@ const SUPABASE_KEY =
 "sb_publishable_1mbnHK9HRV76rA3MBlbnhQ_GU6PKMvG";
 
 const db = window.supabase.createClient(
-SUPABASE_URL, SUPABASE_KEY
+  SUPABASE_URL, SUPABASE_KEY
 );
+
+// Admin page is opened only with ?admin=1
+const isAdminPage =
+  new URLSearchParams(window.location.search).get("admin") === "1";
+
+const registrationContainer =
+  document.getElementById("registrationContainer");
+const adminLogin =
+  document.getElementById("adminLogin");
+const adminDashboard =
+  document.getElementById("adminDashboard");
+
+if (isAdminPage) {
+  registrationContainer.style.display = "none";
+  adminLogin.style.display = "block";
+}
 
 const projectSelect = document.getElementById("project");
 const message = document.getElementById("message");
@@ -237,7 +254,7 @@ async function loadProjects() {
   projectSelect.innerHTML =
     '<option value="">Choose a project</option>';
 
-  data.forEach(item => {
+  (data || []).forEach(item => {
     const option = document.createElement("option");
     option.value = item.id;
     option.textContent = item.project_name;
@@ -307,7 +324,8 @@ document.getElementById("adminForm")
   }
 
   adminMessage.textContent = "Login successful!";
-  document.getElementById("adminDashboard").style.display = "block";
+  adminLogin.style.display = "none";
+  adminDashboard.style.display = "block";
 
   await loadRegistrations();
 });
@@ -323,9 +341,11 @@ async function loadRegistrations() {
     .order("created_at", {ascending: false});
 
   if (error) {
-    tbody.innerHTML =
-      '<tr><td colspan="7">Error: ' +
-      error.message + '</td></tr>';
+    tbody.innerHTML = "";
+    const row = tbody.insertRow();
+    const cell = row.insertCell();
+    cell.colSpan = 7;
+    cell.textContent = "Error: " + error.message;
     return;
   }
 
@@ -428,9 +448,11 @@ async function adminLogout() {
     return;
   }
 
-  document.getElementById("adminDashboard").style.display = "none";
+  adminDashboard.style.display = "none";
+  adminLogin.style.display = "block";
   document.getElementById("adminMessage").textContent =
     "You have logged out.";
+
   allRecords = [];
 }
 
@@ -438,5 +460,5 @@ loadProjects();
 </script>
 
 </body>
-  </html>
-  
+                                       </html>
+                                       
